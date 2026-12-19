@@ -10,6 +10,7 @@ import {
   ImageIcon
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { apiUrl } from "@/lib/backend";
 
 interface Billboard {
   id: number;
@@ -35,9 +36,7 @@ export default function Submissions() {
     try {
       setLoading(true);
 
-      const res = await fetch(
-        "http://127.0.0.1:8000/api/billboards?mine=1",
-        {
+      const res = await fetch(apiUrl("billboards?mine=1"), {
           headers: {
             Authorization: `Bearer ${token || ""}`,
             Accept: "application/json",

@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { billboardService, bookingService } from "@/services/api";
+import {
+  billboardService,
+  bookingService,
+  OwnerBillboardResponse,
+  OwnerBookingResponse,
+} from "@/services/api";
 import { useAuth } from "@/context/AuthContext";
-import { Billboard, Booking } from "@/types";
+import { Booking } from "@/types";
 import {
   Plus,
   Calendar,
@@ -17,21 +22,19 @@ import {
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import Link from "next/link";
+import { backendUrl } from "@/lib/backend";
 
-/** ✅ Extend Billboard locally (DO NOT touch global type) */
-interface BillboardExtended extends Billboard {
-  status?: string;
+interface OwnerBillboard extends OwnerBillboardResponse {
+  image: string;
 }
 
 export default function OwnerDashboard() {
   const { user, role } = useAuth();
 
-  const [billboards, setBillboards] = useState<BillboardExtended[]>([]);
+  const [billboards, setBillboards] = useState<OwnerBillboard[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const BASE_URL = "http://127.0.0.1:8000";
 
   // 🔄 Fetch from API
   const fetchData = async () => {
@@ -41,27 +44,35 @@ export default function OwnerDashboard() {
       setLoading(true);
 
       const [billboardRes, bookingRes] = await Promise.all([
-        billboardService.getOwnerBillboards(String(user.id)),
-        bookingService.getOwnerBookings(String(user.id)),
+        billboardService.getOwnerBillboards(),
+        bookingService.getOwnerBookings(),
       ]);
 
       /** ✅ Normalize billboard data */
-      const normalized = billboardRes.data.map((b: any) => ({
+      const normalized = billboardRes.map((b) => ({
         ...b,
 
-        // ✅ FIX IMAGE (no images[])
-        image: b.image
-          ? `${BASE_URL}/storage/${b.image}`
-          : b.image_url
-          ? b.image_url
-          : "/placeholder.jpg",
+        image:
+          b.image && b.image.startsWith("http")
+            ? b.image
+            : b.image
+              ? backendUrl(`/storage/${b.image}`)
+              : b.image_url || "/placeholder.jpg",
 
         // ✅ include status safely
         status: b.status || "pending",
       }));
 
       setBillboards(normalized);
-      setBookings(bookingRes.data);
+      setBookings(
+        bookingRes.map((booking) => ({
+          id: String(booking.id),
+          startDate: booking.start_date,
+          endDate: booking.end_date,
+          totalPrice: Number(booking.total_price),
+          status: booking.status,
+        }))
+      );
     } catch (err) {
       setError("Failed to load dashboard data");
     } finally {
@@ -103,7 +114,7 @@ export default function OwnerDashboard() {
         </div>
 
         <Link
-          href="/owner/add"
+          href="/dashboard/owner/upload"
           className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg"
         >
           <Plus className="w-5 h-5" />

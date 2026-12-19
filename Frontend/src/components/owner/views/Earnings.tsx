@@ -23,6 +23,7 @@ import {
 } from "recharts";
 
 import { cn } from "../../../lib/utils";
+import { apiUrl } from "@/lib/backend";
 
 /* TYPES */
 type ChartItem = {
@@ -49,7 +50,7 @@ export default function Earnings() {
   // ✅ FETCH DATA
   const loadEarnings = useCallback(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/owner/earnings", {
+      const res = await fetch(apiUrl("owner/earnings"), {
         headers: {
           Accept: "application/json"
         }

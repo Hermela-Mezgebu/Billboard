@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { apiUrl } from "@/lib/backend";
 
 interface CartItem {
   id: number;
@@ -35,7 +36,7 @@ export default function CartPage() {
         return;
       }
 
-      const res = await fetch("http://127.0.0.1:8000/api/cart", {
+      const res = await fetch(apiUrl("cart"), {
         headers: {
           Accept: "application/json",
           Authorization: `Bearer ${token}`,
@@ -65,7 +66,7 @@ export default function CartPage() {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const res = await fetch(`http://127.0.0.1:8000/api/cart/${id}`, {
+    const res = await fetch(apiUrl(`cart/${id}`), {
       method: "DELETE",
       headers: {
         Accept: "application/json",
@@ -109,7 +110,7 @@ const handleDateChange = async (
   if (!token) return;
 
   try {
-    const res = await fetch(`http://127.0.0.1:8000/api/cart/${id}`, {
+    const res = await fetch(apiUrl(`cart/${id}`), {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -142,7 +143,7 @@ const handleDateChange = async (
     }
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/cart/checkout", {
+      const res = await fetch(apiUrl("cart/checkout"), {
         method: "POST",
         headers: {
           Accept: "application/json",

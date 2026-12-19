@@ -14,9 +14,9 @@ export function InventoryView({
 }: InventoryViewProps) {
 
   // ✅ Handle selection (real logic hook)
-  const handleSelect = (id: string) => {
+  const handleSelect = (id: number) => {
     if (onSelectBillboard) {
-      onSelectBillboard(id);
+      onSelectBillboard(String(id));
     } else {
       console.log("Selected billboard:", id);
       // future: route to detail page

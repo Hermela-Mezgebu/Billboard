@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
+import { apiUrl } from "@/lib/backend";
 
 export default function SettingsPage() {
   const [name, setName] = useState("");
@@ -52,7 +53,7 @@ const handleSave = async () => {
     }
 
     // 🔥 PUT YOUR FETCH HERE
-    const res = await fetch("http://127.0.0.1:8000/api/user/update", {
+    const res = await fetch(apiUrl("user/update"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

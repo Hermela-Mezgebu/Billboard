@@ -111,7 +111,10 @@ const [activeChat, setActiveChat] = useState<number | null>(null);
     setMessage("");
 
     try {
-      await sendMessage(activeChat, message);
+      await sendMessage({
+        conversation_id: activeChat,
+        message,
+      });
     } catch (err) {
       console.error("Send error:", err);
     }

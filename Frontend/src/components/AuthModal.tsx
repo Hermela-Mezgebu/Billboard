@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, Rocket } from "lucide-react";
 import { FaFacebookF } from "react-icons/fa";
 import { useSearchParams, useRouter } from "next/navigation";
+import { apiUrl } from "@/lib/backend";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -68,10 +69,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   setLoading(true);
 
   try {
-    const url =
-      mode === "signup"
-        ? "http://127.0.0.1:8000/api/register"
-        : "http://127.0.0.1:8000/api/login";
+    const url = apiUrl(mode === "signup" ? "register" : "login");
 
     const body =
       mode === "signup"

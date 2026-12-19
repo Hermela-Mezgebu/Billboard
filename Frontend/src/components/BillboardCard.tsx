@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Billboard } from "@/types";
 import { useRouter } from "next/navigation";
+import { apiUrl } from "@/lib/backend";
 export interface BillboardCardProps {
   billboard: Billboard;
   onClick?: (billboard: Billboard) => void;
@@ -92,7 +93,7 @@ const router = useRouter();
       }
 
       try {
-        const res = await fetch("http://127.0.0.1:8000/api/cart", {
+        const res = await fetch(apiUrl("cart"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

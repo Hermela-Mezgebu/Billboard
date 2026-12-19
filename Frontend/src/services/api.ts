@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE_URL } from "@/lib/backend";
 
-const API = "http://127.0.0.1:8000/api";
+const API = API_BASE_URL;
 
 /* ================= AXIOS INSTANCE ================= */
 const axiosInstance = axios.create({
@@ -20,6 +21,23 @@ axiosInstance.interceptors.request.use((config) => {
 
   return config;
 });
+
+export interface OwnerBillboardResponse {
+  id: number;
+  location?: string;
+  size?: string;
+  image?: string | null;
+  image_url?: string | null;
+  status?: string | null;
+}
+
+export interface OwnerBookingResponse {
+  id: string | number;
+  start_date: string;
+  end_date: string;
+  total_price: number | string;
+  status: "pending" | "approved" | "rejected";
+}
 
 /* ================= AUTH ================= */
 export const authService = {
@@ -44,9 +62,10 @@ export const billboardService = {
     return res.data;
   },
 
-  getOwnerBillboards: async (ownerId: string) => {
-    // ✅ FETCH ALL BILLBOARDS FOR OWNER (includes pending)
-    const res = await axiosInstance.get(`/billboards?owner_id=${ownerId}`);
+  getOwnerBillboards: async () => {
+    const res = await axiosInstance.get<OwnerBillboardResponse[]>(
+      "/owner/billboards"
+    );
     return res.data;
   },
 
@@ -132,8 +151,10 @@ export const bookingService = {
     return res.data.data || res.data;
   },
 
-  getOwnerBookings: async (ownerId: string) => {
-    const res = await axiosInstance.get(`/bookings?owner_id=${ownerId}`);
+  getOwnerBookings: async () => {
+    const res = await axiosInstance.get<OwnerBookingResponse[]>(
+      "/owner/bookings"
+    );
     return res.data;
   },
 

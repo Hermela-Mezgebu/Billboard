@@ -10,6 +10,7 @@ import {
   ImageIcon
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { apiUrl } from "@/lib/backend";
 
 interface Billboard {
   id: number;
@@ -35,9 +36,7 @@ export default function Submissions() {
     try {
       setLoading(true);
 
-      const res = await fetch(
-        "http://127.0.0.1:8000/api/admin/billboards/pending",
-        {
+      const res = await fetch(apiUrl("admin/billboards/pending"), {
           headers: {
             Authorization: `Bearer ${token || ""}`,
             Accept: "application/json",
@@ -74,9 +73,7 @@ export default function Submissions() {
   // ✅ APPROVE
   const approve = async (id: number) => {
     try {
-      await fetch(
-        `http://127.0.0.1:8000/api/admin/billboards/${id}/approve`,
-        {
+      await fetch(apiUrl(`admin/billboards/${id}/approve`), {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token || ""}`,
@@ -97,17 +94,14 @@ export default function Submissions() {
     if (!reason) return;
 
     try {
-      await fetch(
-        `http://127.0.0.1:8000/api/admin/billboards/${id}/reject`,
-        {
+      await fetch(apiUrl(`admin/billboards/${id}/reject`), {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token || ""}`,
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          // 🔥 FIX: send "message" not "reason"
-          body: JSON.stringify({ message: reason }),
+          body: JSON.stringify({ reason }),
         }
       );
 

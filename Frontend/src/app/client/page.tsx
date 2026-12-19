@@ -12,6 +12,7 @@ import FAQ from "@/components/FAQ";
 import Testimonials from "@/components/Testimonials";
 import { useRouter } from "next/navigation";
 import { Billboard } from "@/types";
+import { apiUrl, backendUrl } from "@/lib/backend";
 
 
 export default function Home() {
@@ -33,9 +34,7 @@ export default function Home() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await fetch(
-          "http://127.0.0.1:8000/api/billboards?status=approved"
-        );
+        const res = await fetch(apiUrl("billboards?status=approved"));
 
         if (!res.ok) {
           const text = await res.text();
@@ -52,8 +51,6 @@ try {
   console.error("NOT JSON RESPONSE:", text);
   throw new Error("Server returned HTML instead of JSON");
 }
-    const BASE_URL = "http://127.0.0.1:8000";
-
 const normalized = data.map((b: any) => ({
   id: b.id,
   title: b.title || "Billboard",
@@ -62,11 +59,11 @@ const normalized = data.map((b: any) => ({
   // ✅ FIX IMAGE URL
   image:
     b.image
-      ? `${BASE_URL}/storage/${b.image}`
+      ? backendUrl(`/storage/${b.image}`)
       : b.image_url
       ? b.image_url
       : Array.isArray(b.images) && b.images.length > 0
-      ? `${BASE_URL}/storage/${b.images[0]}`
+      ? backendUrl(`/storage/${b.images[0]}`)
       : "/placeholder.jpg",
 
   neighborhood: b.neighborhood || b.location || "Unknown Area",

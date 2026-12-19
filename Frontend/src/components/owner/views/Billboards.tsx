@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Upload } from "lucide-react";
 import { createBillboard, getOwnerBillboards } from "@/lib/api"; // ✅ FIXED
+import { backendUrl } from "@/lib/backend";
 
 interface Billboard {
   id: number;
@@ -35,7 +36,7 @@ const [form, setForm] = useState({
     title: b.title,
     location: b.location,
     image: b.image
-      ? `http://127.0.0.1:8000/storage/${b.image}`
+      ? backendUrl(`/storage/${b.image}`)
       : "/placeholder.jpg",
     description: b.description || "",
     screenSize: b.screen_size || "",

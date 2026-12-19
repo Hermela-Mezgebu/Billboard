@@ -19,6 +19,7 @@ import { cn } from '../lib/utils';
 import { BookingPage } from './BookingPage';
 import { BookingConfirmation } from './BookingConfirmation';
 import ScheduleScreen from "./ScheduleScreen";
+import { apiUrl } from "@/lib/backend";
 
 interface BillboardDetailProps {
   billboard: Billboard;
@@ -38,7 +39,7 @@ export default function BillboardDetail({ billboard, onBack }: BillboardDetailPr
 
   // ✅ FETCH DATA
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/owner/billboards")
+    fetch(apiUrl("billboards?status=approved"))
       .then(res => res.json())
       .then(data => setBillboards(data))
       .catch(err => console.error(err));

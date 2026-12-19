@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import axios from "axios";
+import { useState, type FormEvent } from "react";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { createBillboard } from "@/lib/api";
 
 export default function UploadBillboard() {
   const [form, setForm] = useState({
@@ -9,52 +10,165 @@ export default function UploadBillboard() {
     location: "",
     description: "",
     screen_size: "",
-    duration: "",
     price: "",
     type: "",
   });
 
   const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!localStorage.getItem("token")) {
+      setError("Sign in as a billboard owner before submitting a listing.");
+      return;
+    }
+    if (!file || !file.type.startsWith("image/")) {
+      setError("Choose an image file for the billboard.");
+      return;
+    }
+
     const formData = new FormData();
 
     Object.entries(form).forEach(([key, value]) => {
       formData.append(key, value);
     });
-
-    if (file) formData.append("media", file);
+    formData.append("media", file);
 
     try {
-      await axios.post("http://127.0.0.1:8000/api/owner/billboards", formData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "multipart/form-data",
-        },
+      setSaving(true);
+      await createBillboard(formData);
+      setSuccess("Billboard submitted for admin approval.");
+      setForm({
+        title: "",
+        location: "",
+        description: "",
+        screen_size: "",
+        price: "",
+        type: "",
       });
-
-      alert("✅ Uploaded! Waiting for admin approval");
-    } catch (err) {
-      console.error(err);
+      setFile(null);
+    } catch (submitError) {
+      console.error("Billboard upload failed:", submitError);
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Unable to submit this billboard."
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <div className="p-10 space-y-4">
-      <input placeholder="Title" onChange={(e) => setForm({ ...form, title: e.target.value })} />
-      <input placeholder="Location" onChange={(e) => setForm({ ...form, location: e.target.value })} />
-      <input placeholder="Screen Size" onChange={(e) => setForm({ ...form, screen_size: e.target.value })} />
-      <input placeholder="Duration" onChange={(e) => setForm({ ...form, duration: e.target.value })} />
-      <input placeholder="Price" onChange={(e) => setForm({ ...form, price: e.target.value })} />
-      <input placeholder="Type" onChange={(e) => setForm({ ...form, type: e.target.value })} />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6 lg:py-12">
+      <header>
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+          Add a Billboard
+        </h1>
+        <p className="mt-2 text-slate-500">
+          Submitted listings are reviewed before they become available.
+        </p>
+      </header>
 
-      <textarea placeholder="Description" onChange={(e) => setForm({ ...form, description: e.target.value })} />
+      {error && (
+        <p role="alert" className="flex items-center gap-2 text-red-600">
+          <AlertCircle aria-hidden="true" size={18} />
+          {error}
+        </p>
+      )}
+      {success && (
+        <p role="status" className="flex items-center gap-2 text-green-700">
+          <CheckCircle aria-hidden="true" size={18} />
+          {success}
+        </p>
+      )}
 
-      <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border bg-white p-5 shadow-sm sm:p-8">
+        <label className="block space-y-2">
+          <span>Title</span>
+          <input
+            required
+            value={form.title}
+            onChange={(event) => setForm({ ...form, title: event.target.value })}
+            className="w-full rounded-xl border p-3"
+          />
+        </label>
+        <label className="block space-y-2">
+          <span>Location</span>
+          <input
+            required
+            value={form.location}
+            onChange={(event) => setForm({ ...form, location: event.target.value })}
+            className="w-full rounded-xl border p-3"
+          />
+        </label>
+        <label className="block space-y-2">
+          <span>Description</span>
+          <textarea
+            required
+            value={form.description}
+            onChange={(event) => setForm({ ...form, description: event.target.value })}
+            className="min-h-28 w-full rounded-xl border p-3"
+          />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-2">
+            <span>Screen size</span>
+            <input
+              required
+              value={form.screen_size}
+              onChange={(event) => setForm({ ...form, screen_size: event.target.value })}
+              className="w-full rounded-xl border p-3"
+            />
+          </label>
+          <label className="block space-y-2">
+            <span>Price</span>
+            <input
+              required
+              type="number"
+              min="1"
+              step="0.01"
+              value={form.price}
+              onChange={(event) => setForm({ ...form, price: event.target.value })}
+              className="w-full rounded-xl border p-3"
+            />
+          </label>
+        </div>
+        <label className="block space-y-2">
+          <span>Type</span>
+          <input
+            required
+            value={form.type}
+            onChange={(event) => setForm({ ...form, type: event.target.value })}
+            className="w-full rounded-xl border p-3"
+          />
+        </label>
+        <label className="block space-y-2">
+          <span>Billboard image</span>
+          <input
+            required
+            type="file"
+            accept="image/*"
+            onChange={(event) => setFile(event.target.files?.[0] || null)}
+            className="w-full rounded-xl border p-3"
+          />
+        </label>
 
-      <button onClick={handleSubmit} className="bg-blue-500 text-white px-6 py-2">
-        Upload Billboard
-      </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white disabled:opacity-60 sm:w-auto"
+        >
+          {saving && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
+          {saving ? "Submitting..." : "Submit for review"}
+        </button>
+      </form>
     </div>
   );
 }

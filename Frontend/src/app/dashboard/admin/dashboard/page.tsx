@@ -2,11 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { billboardService } from "@/services/api";
-import { Billboard } from "@/types";
 import { Shield, Check, X, Loader2, AlertCircle } from "lucide-react";
 
+interface PendingBillboard {
+  id: string | number;
+  location?: string;
+  size?: string;
+  pricePerDay?: number | string;
+  image?: string;
+  images?: string[];
+}
+
 export default function AdminDashboard() {
-  const [pending, setPending] = useState<Billboard[]>([]);
+  const [pending, setPending] = useState<PendingBillboard[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -105,7 +113,7 @@ export default function AdminDashboard() {
             >
               {/* 🖼 Image */}
               <img
-                src={b.images?.[0] || "/placeholder.jpg"}
+                src={b.images?.[0] || b.image || "/placeholder.jpg"}
                 className="w-24 h-24 rounded-2xl object-cover border"
               />
 
@@ -116,12 +124,11 @@ export default function AdminDashboard() {
                 </h3>
 
                 <p className="text-sm text-neutral-500 mb-2">
-                  {b.size} • ETB{" "}
-                  {Number(b.pricePerDay).toLocaleString()}/day
+                  {b.size} • ETB {Number(b.pricePerDay).toLocaleString()}/day
                 </p>
 
                 <span className="px-2 py-1 bg-neutral-100 rounded text-xs font-bold text-neutral-500">
-                  ID: {b.id.slice(0, 8)}
+                  ID: {String(b.id).slice(0, 8)}
                 </span>
               </div>
 
@@ -129,7 +136,7 @@ export default function AdminDashboard() {
               <div className="flex gap-3">
                 <button
                   disabled={actionLoading === b.id}
-                  onClick={() => handleAction(b.id, "approved")}
+                  onClick={() => handleAction(String(b.id), "approved")}
                   className="p-3 bg-green-50 text-green-600 rounded-2xl hover:bg-green-100 transition disabled:opacity-50"
                 >
                   {actionLoading === b.id ? (
@@ -141,7 +148,7 @@ export default function AdminDashboard() {
 
                 <button
                   disabled={actionLoading === b.id}
-                  onClick={() => handleAction(b.id, "rejected")}
+                  onClick={() => handleAction(String(b.id), "rejected")}
                   className="p-3 bg-red-50 text-red-600 rounded-2xl hover:bg-red-100 transition disabled:opacity-50"
                 >
                   {actionLoading === b.id ? (

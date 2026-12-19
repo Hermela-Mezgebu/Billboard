@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import echo from "@/lib/echo";
+import { apiUrl } from "@/lib/backend";
 
 interface Notification {
   id: number;
@@ -24,7 +25,7 @@ export default function NotificationBell() {
         return;
       }
 
-      const res = await fetch("http://127.0.0.1:8000/api/notifications", {
+      const res = await fetch(apiUrl("notifications"), {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/json",
@@ -84,7 +85,7 @@ export default function NotificationBell() {
       const token = localStorage.getItem("token");
 
       await fetch(
-        `http://127.0.0.1:8000/api/notifications/${id}/read`,
+        apiUrl(`notifications/${id}/read`),
         {
           method: "POST",
           headers: {

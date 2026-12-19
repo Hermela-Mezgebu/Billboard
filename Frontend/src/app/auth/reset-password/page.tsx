@@ -1,9 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { apiUrl } from "@/lib/backend";
 
 export default function ResetPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-900">
+          <p className="text-white">Loading reset form...</p>
+        </div>
+      }
+    >
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}
+
+function ResetPasswordForm() {
   const params = useSearchParams();
 
   const [email, setEmail] = useState("");
@@ -14,7 +29,7 @@ export default function ResetPasswordPage() {
 
   const handleReset = async () => {
     try {
-      await fetch("http://127.0.0.1:8000/api/reset-password", {
+      await fetch(apiUrl("reset-password"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

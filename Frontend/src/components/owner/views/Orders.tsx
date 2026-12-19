@@ -8,6 +8,7 @@ import {
   Clock,
   ImageIcon,
 } from "lucide-react";
+import { apiUrl } from "@/lib/backend";
 
 interface Order {
   id: number;
@@ -32,9 +33,7 @@ export default function Orders() {
     try {
       setLoading(true);
 
-      const res = await fetch(
-        "http://127.0.0.1:8000/api/owner/bookings",
-        {
+      const res = await fetch(apiUrl("owner/bookings"), {
           headers: {
             Authorization: `Bearer ${token || ""}`,
             Accept: "application/json",
@@ -76,9 +75,7 @@ export default function Orders() {
   /* ================= APPROVE ================= */
   const approve = async (id: number) => {
     try {
-      const res = await fetch(
-        `http://127.0.0.1:8000/api/owner/bookings/${id}/approve`,
-        {
+      const res = await fetch(apiUrl(`owner/bookings/${id}/approve`), {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token || ""}`,
@@ -106,9 +103,7 @@ export default function Orders() {
   /* ================= REJECT ================= */
   const reject = async (id: number) => {
     try {
-      const res = await fetch(
-        `http://127.0.0.1:8000/api/owner/bookings/${id}/reject`,
-        {
+      const res = await fetch(apiUrl(`owner/bookings/${id}/reject`), {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token || ""}`,

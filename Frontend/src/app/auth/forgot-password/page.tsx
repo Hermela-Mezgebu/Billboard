@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { apiUrl } from "@/lib/backend";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
 
   const handleSubmit = async () => {
     try {
-      await fetch("http://127.0.0.1:8000/api/forgot-password", {
+      await fetch(apiUrl("forgot-password"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

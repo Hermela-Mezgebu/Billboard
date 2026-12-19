@@ -1,70 +1,129 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { apiUrl } from "@/lib/backend";
+
+type UserRole = "client" | "owner" | "admin";
+
+interface AuthResponse {
+  token: string;
+  user: {
+    id: string | number;
+    email: string;
+    name: string;
+    role: UserRole;
+  };
+}
 
 export default function AuthPage() {
   const [isSignIn, setIsSignIn] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [login, setLogin] = useState({
     email: "",
     password: "",
   });
 
-  const [register, setRegister] = useState({
-    username: "",
+  const [register, setRegister] = useState<{
+    name: string;
+    email: string;
+    role: "" | "client" | "owner";
+    password: string;
+    password_confirmation: string;
+  }>({
+    name: "",
     email: "",
-    user_type: "",
+    role: "",
     password: "",
     password_confirmation: "",
   });
 
-  // ✅ LOGIN
-  const handleLogin = async (e: any) => {
-    e.preventDefault();
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/login", {
+      const response = await fetch(apiUrl("login"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify(login),
       });
+      const payload: unknown = await response.json();
 
-      const data = await res.json();
-
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
-        alert("Login success");
-        window.location.href = "/";
+      if (!response.ok) {
+        throw new Error(getResponseMessage(payload) || "Sign in failed.");
       }
-    } catch (err) {
-      console.error(err);
-      alert("Login failed");
+      if (!isAuthResponse(payload)) {
+        throw new Error("The server returned an invalid sign-in response.");
+      }
+
+      storeSession(payload);
+    } catch (loginError) {
+      console.error("Sign-in failed:", loginError);
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : "Sign in failed. Try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ✅ REGISTER
-  const handleRegister = async (e: any) => {
-    e.preventDefault();
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+
+    if (register.password !== register.password_confirmation) {
+      setError("Passwords do not match.");
+      return;
+    }
+    if (!register.role) {
+      setError("Choose an account type.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/register", {
+      const response = await fetch(apiUrl("register"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
-        body: JSON.stringify(register),
+        body: JSON.stringify({
+          name: register.name,
+          email: register.email,
+          password: register.password,
+          role: register.role,
+        }),
       });
+      const payload: unknown = await response.json();
 
-      const data = await res.json();
-      alert("Registered successfully");
-      setIsSignIn(true);
-    } catch (err) {
-      console.error(err);
-      alert("Register failed");
+      if (!response.ok) {
+        throw new Error(getResponseMessage(payload) || "Registration failed.");
+      }
+      if (!isAuthResponse(payload)) {
+        throw new Error("The server returned an invalid registration response.");
+      }
+
+      storeSession(payload);
+    } catch (registerError) {
+      console.error("Registration failed:", registerError);
+      setError(
+        registerError instanceof Error
+          ? registerError.message
+          : "Registration failed. Try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -98,6 +157,8 @@ export default function AuthPage() {
             <input
               type="email"
               placeholder="Email"
+              required
+              autoComplete="email"
               value={login.email}
               onChange={(e) =>
                 setLogin({ ...login, email: e.target.value })
@@ -108,6 +169,8 @@ export default function AuthPage() {
             <input
               type="password"
               placeholder="Password"
+              required
+              autoComplete="current-password"
               value={login.password}
               onChange={(e) =>
                 setLogin({ ...login, password: e.target.value })
@@ -122,8 +185,13 @@ export default function AuthPage() {
               </Link>
             </div>
 
-            <button className="w-full bg-indigo-600 py-3 rounded text-white">
-              Sign In
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+
+            <button
+              disabled={loading}
+              className="w-full bg-indigo-600 py-3 rounded text-white disabled:opacity-60"
+            >
+              {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
         ) : (
@@ -132,28 +200,40 @@ export default function AuthPage() {
             <input
               type="text"
               placeholder="Full Name"
-              value={register.username}
+              required
+              autoComplete="name"
+              value={register.name}
               onChange={(e) =>
-                setRegister({ ...register, username: e.target.value })
+                setRegister({ ...register, name: e.target.value })
               }
               className="w-full p-3 rounded bg-gray-700 text-white"
             />
 
             <select
-              value={register.user_type}
-              onChange={(e) =>
-                setRegister({ ...register, user_type: e.target.value })
-              }
+              required
+              value={register.role}
+              onChange={(e) => {
+                const selectedRole = e.target.value;
+                setRegister({
+                  ...register,
+                  role:
+                    selectedRole === "client" || selectedRole === "owner"
+                      ? selectedRole
+                      : "",
+                });
+              }}
               className="w-full p-3 rounded bg-gray-700 text-white"
             >
               <option value="">Select Role</option>
-              <option value="2">Client</option>
-              <option value="1">Owner</option>
+              <option value="client">Client</option>
+              <option value="owner">Owner</option>
             </select>
 
             <input
               type="email"
               placeholder="Email"
+              required
+              autoComplete="email"
               value={register.email}
               onChange={(e) =>
                 setRegister({ ...register, email: e.target.value })
@@ -164,6 +244,8 @@ export default function AuthPage() {
             <input
               type="password"
               placeholder="Password"
+              required
+              autoComplete="new-password"
               value={register.password}
               onChange={(e) =>
                 setRegister({ ...register, password: e.target.value })
@@ -174,6 +256,8 @@ export default function AuthPage() {
             <input
               type="password"
               placeholder="Confirm Password"
+              required
+              autoComplete="new-password"
               value={register.password_confirmation}
               onChange={(e) =>
                 setRegister({
@@ -184,12 +268,62 @@ export default function AuthPage() {
               className="w-full p-3 rounded bg-gray-700 text-white"
             />
 
-            <button className="w-full bg-indigo-600 py-3 rounded text-white">
-              Sign Up
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+
+            <button
+              disabled={loading}
+              className="w-full bg-indigo-600 py-3 rounded text-white disabled:opacity-60"
+            >
+              {loading ? "Creating account..." : "Sign Up"}
             </button>
           </form>
         )}
       </div>
     </div>
   );
+}
+
+function isAuthResponse(value: unknown): value is AuthResponse {
+  if (typeof value !== "object" || value === null) return false;
+  const response = value as Record<string, unknown>;
+  if (
+    typeof response.token !== "string" ||
+    typeof response.user !== "object" ||
+    response.user === null
+  ) {
+    return false;
+  }
+
+  const user = response.user as Record<string, unknown>;
+  return (
+    (typeof user.id === "string" || typeof user.id === "number") &&
+    typeof user.email === "string" &&
+    typeof user.name === "string" &&
+    (user.role === "client" || user.role === "owner" || user.role === "admin")
+  );
+}
+
+function getResponseMessage(value: unknown): string | null {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "message" in value &&
+    typeof value.message === "string"
+  ) {
+    return value.message;
+  }
+  return null;
+}
+
+function storeSession(response: AuthResponse) {
+  localStorage.setItem("token", response.token);
+  localStorage.setItem("user", JSON.stringify(response.user));
+
+  const destination =
+    response.user.role === "admin"
+      ? "/admin"
+      : response.user.role === "owner"
+        ? "/owner"
+        : "/client";
+  window.location.href = destination;
 }

@@ -14,6 +14,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import BillboardCard from "@/components/BillboardCard";
 import { cn } from "@/lib/utils";
+import { apiUrl, backendUrl } from "@/lib/backend";
 
 interface Billboard {
   id: number;
@@ -47,9 +48,7 @@ export default function Billboards({ onSelect }: BillboardsProps) {
  useEffect(() => {
   const load = async () => {
     try {
-      const res = await fetch(
-        "http://127.0.0.1:8000/api/billboards?status=approved"
-      );
+      const res = await fetch(apiUrl("billboards?status=approved"));
 
       if (!res.ok) {
         const text = await res.text();
@@ -62,8 +61,6 @@ export default function Billboards({ onSelect }: BillboardsProps) {
       // ✅ FIX: ensure it's array
       const safeData = Array.isArray(data) ? data : data.data || [];
 
-    const BASE_URL = "http://127.0.0.1:8000";
-
 const normalized = data.map((b: any) => ({
   id: b.id,
   title: b.title || "Billboard",
@@ -72,11 +69,11 @@ const normalized = data.map((b: any) => ({
   // ✅ FIX IMAGE URL
   image:
     b.image
-      ? `${BASE_URL}/storage/${b.image}`
+      ? backendUrl(`/storage/${b.image}`)
       : b.image_url
       ? b.image_url
       : Array.isArray(b.images) && b.images.length > 0
-      ? `${BASE_URL}/storage/${b.images[0]}`
+      ? backendUrl(`/storage/${b.images[0]}`)
       : "/placeholder.jpg",
 
   neighborhood: b.neighborhood || b.location || "Unknown Area",

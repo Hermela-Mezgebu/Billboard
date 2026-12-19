@@ -1,5 +1,6 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+import { backendUrl } from "@/lib/backend";
 
 // 👇 FIX: use "any"
 let echo: any = null;
@@ -13,7 +14,7 @@ if (typeof window !== "undefined") {
     cluster: "mt1",
     forceTLS: true,
 
-    authEndpoint: "http://127.0.0.1:8000/broadcasting/auth",
+    authEndpoint: backendUrl("broadcasting/auth"),
 
     auth: {
       headers: {

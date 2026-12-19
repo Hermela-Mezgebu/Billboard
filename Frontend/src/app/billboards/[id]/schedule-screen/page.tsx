@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import SchedulingPage from "@/components/ScheduleScreen";
 import { Billboard } from "@/types";
+import { apiUrl, backendUrl } from "@/lib/backend";
 
 export default function Page() {
   const params = useParams();
@@ -15,9 +16,7 @@ export default function Page() {
   useEffect(() => {
     const fetchBillboard = async () => {
       try {
-        const res = await fetch(
-          `http://127.0.0.1:8000/api/billboards/${id}`
-        );
+        const res = await fetch(apiUrl(`billboards/${id}`));
 
         let data;
 
@@ -30,14 +29,12 @@ export default function Page() {
           return;
         }
 
-      const BASE_URL = "http://127.0.0.1:8000";
-
 const normalizeImage = (img: string | null) => {
   if (!img) return "/placeholder.jpg";
 
   if (img.startsWith("http")) return img;
 
-  return `${BASE_URL}/storage/${img.replace("storage/", "")}`;
+  return backendUrl(`/storage/${img.replace("storage/", "")}`);
 };
 
 setBillboard({

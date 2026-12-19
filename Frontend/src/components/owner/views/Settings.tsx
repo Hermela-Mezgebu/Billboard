@@ -13,6 +13,7 @@ import {
   Globe,
   Palette
 } from "lucide-react";
+import { apiUrl } from "@/lib/backend";
 
 /* ✅ TYPE */
 type Section = {
@@ -26,7 +27,7 @@ type Section = {
 /* ✅ API CALL */
 async function getOwnerSettings() {
   try {
-    const res = await fetch("http://127.0.0.1:8000/api/owner/settings", {
+    const res = await fetch(apiUrl("owner/settings"), {
       headers: {
         Accept: "application/json",
       },
